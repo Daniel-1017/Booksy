@@ -56,9 +56,14 @@
                 </button>
             </div>
 
-            <button class="btn btn--primary topbar__add" id="open-form-btn" type="button">
-                + Adaugă programare
-            </button>
+            <div class="topbar__actions">
+                <button class="btn btn--secondary topbar__today-list" id="open-drawer-btn" type="button">
+                    Programări azi
+                </button>
+                <button class="btn btn--primary topbar__add" id="open-form-btn" type="button">
+                    + Adaugă programare
+                </button>
+            </div>
         </header>
 
         <main class="schedule">
@@ -199,6 +204,32 @@
                 </button>
             </div>
         </form>
+    </dialog>
+
+    <dialog class="drawer" id="today-drawer" aria-labelledby="drawer-title">
+        <div class="drawer__panel">
+            <div class="drawer__header">
+                <div>
+                    <h2 class="drawer__title" id="drawer-title">Programările de azi</h2>
+                    <p class="drawer__subtitle" id="drawer-date-label"></p>
+                </div>
+                <button
+                    class="icon-btn"
+                    id="close-drawer-btn"
+                    type="button"
+                    aria-label="Închide panoul"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <div class="drawer__body">
+                <p class="drawer__empty" id="drawer-empty" hidden>
+                    Nu există programări pentru azi.
+                </p>
+                <div class="drawer__list" id="drawer-list"></div>
+            </div>
+        </div>
     </dialog>
 </body>
 </html>

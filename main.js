@@ -329,15 +329,117 @@ const notesField = document.getElementById('notes-field');
 const notesInput = document.getElementById('field-notes');
 const formError = document.getElementById('form-error');
 
+const todayDrawer = document.getElementById('today-drawer');
+const openDrawerBtn = document.getElementById('open-drawer-btn');
+const closeDrawerBtn = document.getElementById('close-drawer-btn');
+const drawerDateLabel = document.getElementById('drawer-date-label');
+const drawerEmpty = document.getElementById('drawer-empty');
+const drawerList = document.getElementById('drawer-list');
+
+function formatCountRo(count) {
+    if (count === 0) return 'Nicio programare activă';
+    if (count === 1) return '1 programare activă';
+    return `${count} programări active`;
+}
+
 function updateCountLabel() {
-    const count = getAppointmentsForDate(selectedDate).length;
-    if (count === 0) {
-        countLabel.textContent = 'Nicio programare activă';
-    } else if (count === 1) {
-        countLabel.textContent = '1 programare activă';
-    } else {
-        countLabel.textContent = `${count} programări active`;
+    countLabel.textContent = formatCountRo(getAppointmentsForDate(selectedDate).length);
+    const todayCount = getAppointmentsForDate(todayKey).length;
+    openDrawerBtn.textContent = `Programări azi (${todayCount})`;
+}
+
+function renderTodayDrawer() {
+    const todayAppointments = getAppointmentsForDate(todayKey)
+        .slice()
+        .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+    drawerDateLabel.textContent = `${formatFullDateRo(todayKey)} · ${formatCountRo(
+        todayAppointments.length
+    )}`;
+
+    if (todayAppointments.length === 0) {
+        drawerList.replaceChildren();
+        drawerList.hidden = true;
+        drawerEmpty.hidden = false;
+        return;
     }
+
+    drawerEmpty.hidden = true;
+    drawerList.hidden = false;
+
+    const items = todayAppointments.map((appointment) => {
+        const endTime = minutesToTime(timeToMinutes(appointment.start) + appointment.duration);
+
+        const card = document.createElement('article');
+        card.className = 'drawer-item';
+
+        const timeBadge = document.createElement('div');
+        timeBadge.className = 'drawer-item__time';
+        timeBadge.textContent = `${appointment.start} – ${endTime} · ${formatDurationRo(
+            appointment.duration
+        )}`;
+
+        const dl = document.createElement('dl');
+        dl.className = 'appointment-card__list';
+
+        const nameRow = document.createElement('div');
+        nameRow.className = 'appointment-card__row';
+        const nameDt = document.createElement('dt');
+        nameDt.textContent = 'Nume';
+        const nameDd = document.createElement('dd');
+        nameDd.textContent = appointment.name;
+        nameRow.append(nameDt, nameDd);
+
+        const phoneRow = document.createElement('div');
+        phoneRow.className = 'appointment-card__row';
+        const phoneDt = document.createElement('dt');
+        phoneDt.textContent = 'Număr de telefon';
+        const phoneDd = document.createElement('dd');
+        const phoneLink = document.createElement('a');
+        phoneLink.className = 'appointment-card__phone';
+        phoneLink.href = `tel:${appointment.phone.replace(/\s+/g, '')}`;
+        phoneLink.textContent = appointment.phone;
+        phoneDd.append(phoneLink);
+        phoneRow.append(phoneDt, phoneDd);
+
+        dl.append(nameRow, phoneRow);
+
+        if (appointment.notes) {
+            const notesRow = document.createElement('div');
+            notesRow.className = 'appointment-card__row';
+            const notesDt = document.createElement('dt');
+            notesDt.textContent = 'Notițe';
+            const notesDd = document.createElement('dd');
+            notesDd.className = 'appointment-card__notes';
+            notesDd.textContent = appointment.notes;
+            notesRow.append(notesDt, notesDd);
+            dl.append(notesRow);
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn--danger';
+        deleteBtn.textContent = 'Șterge programarea';
+        deleteBtn.addEventListener('click', () => {
+            deleteAppointmentById(appointment.id);
+        });
+
+        card.append(timeBadge, dl, deleteBtn);
+        return card;
+    });
+
+    drawerList.replaceChildren(...items);
+}
+
+function deleteAppointmentById(id) {
+    appointments = appointments.filter((item) => item.id !== id);
+    if (selectedAppointmentId === id) {
+        selectedAppointmentId = null;
+        detailsCard.hidden = true;
+    }
+    updateCountLabel();
+    ruler.renderAppointments();
+    renderTodayDrawer();
 }
 
 function updateDateControls() {
@@ -465,9 +567,20 @@ closeDetailsBtn.addEventListener('click', hideAppointmentDetails);
 
 deleteAppointmentBtn.addEventListener('click', () => {
     if (selectedAppointmentId === null) return;
-    appointments = appointments.filter((item) => item.id !== selectedAppointmentId);
-    updateCountLabel();
-    hideAppointmentDetails();
+    deleteAppointmentById(selectedAppointmentId);
+});
+
+openDrawerBtn.addEventListener('click', () => {
+    renderTodayDrawer();
+    todayDrawer.showModal();
+});
+
+closeDrawerBtn.addEventListener('click', () => todayDrawer.close());
+
+todayDrawer.addEventListener('click', (event) => {
+    if (event.target === todayDrawer) {
+        todayDrawer.close();
+    }
 });
 
 openFormBtn.addEventListener('click', () => {
@@ -561,6 +674,7 @@ form.addEventListener('submit', (event) => {
     appointments.sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
 
     updateCountLabel();
+    renderTodayDrawer();
     selectAppointment(newAppointment.id);
     dialog.close();
 });
@@ -588,6 +702,8 @@ function syncCurrentDateTime() {
 
     if (dayChanged) {
         updateDateControls();
+        updateCountLabel();
+        renderTodayDrawer();
         ruler.updateNowMarker();
     } else if (minuteChanged) {
         ruler.updateNowMarker();
