@@ -40,9 +40,11 @@ const fullDateFormatter = new Intl.DateTimeFormat('ro-RO', {
     year: 'numeric',
 });
 
-const todayKey = toDateKey(new Date());
-const yesterdayKey = addDays(todayKey, -1);
-const tomorrowKey = addDays(todayKey, 1);
+const initialNow = new Date();
+let todayKey = toDateKey(initialNow);
+let currentMinutes = initialNow.getHours() * 60 + initialNow.getMinutes();
+const initialYesterdayKey = addDays(todayKey, -1);
+const initialTomorrowKey = addDays(todayKey, 1);
 
 let selectedDate = todayKey;
 let selectedAppointmentId = null;
@@ -51,7 +53,7 @@ let nextAppointmentId = 10;
 let appointments = [
     {
         id: 1,
-        date: yesterdayKey,
+        date: initialYesterdayKey,
         name: 'Radu Marinescu',
         phone: '0721 450 892',
         start: '10:00',
@@ -59,7 +61,7 @@ let appointments = [
     },
     {
         id: 2,
-        date: yesterdayKey,
+        date: initialYesterdayKey,
         name: 'Cristina Stan',
         phone: '0744 319 605',
         start: '15:30',
@@ -101,7 +103,7 @@ let appointments = [
     },
     {
         id: 7,
-        date: tomorrowKey,
+        date: initialTomorrowKey,
         name: 'Vlad Munteanu',
         phone: '0752 908 114',
         start: '08:30',
@@ -109,7 +111,7 @@ let appointments = [
     },
     {
         id: 8,
-        date: tomorrowKey,
+        date: initialTomorrowKey,
         name: 'Ana Moldovan',
         phone: '0766 132 480',
         start: '13:00',
@@ -117,7 +119,7 @@ let appointments = [
     },
     {
         id: 9,
-        date: tomorrowKey,
+        date: initialTomorrowKey,
         name: 'Bogdan Matei',
         phone: '0731 775 260',
         start: '16:00',
@@ -134,10 +136,10 @@ function formatHeaderDateRo(dateKey) {
     if (dateKey === todayKey) {
         return `Azi · ${shortDateFormatter.format(date)}`;
     }
-    if (dateKey === yesterdayKey) {
+    if (dateKey === addDays(todayKey, -1)) {
         return `Ieri · ${shortDateFormatter.format(date)}`;
     }
-    if (dateKey === tomorrowKey) {
+    if (dateKey === addDays(todayKey, 1)) {
         return `Mâine · ${shortDateFormatter.format(date)}`;
     }
     return capitalizeFirst(weekdayShortDateFormatter.format(date));
@@ -249,6 +251,47 @@ class TimeRuler extends HTMLElement {
 
             this.grid.append(block);
         });
+
+        this.updateNowMarker();
+    }
+
+    updateNowMarker() {
+        if (!this.grid) return;
+
+        const rulerStartMinutes = this.startHour * 60;
+        const rulerTotalMinutes = this.totalHours * 60;
+        const rulerEndMinutes = rulerStartMinutes + rulerTotalMinutes;
+
+        if (
+            selectedDate !== todayKey ||
+            currentMinutes < rulerStartMinutes ||
+            currentMinutes > rulerEndMinutes
+        ) {
+            this.nowMarker?.remove();
+            this.nowMarker = null;
+            this.nowBadge = null;
+            return;
+        }
+
+        if (!this.nowMarker) {
+            this.nowMarker = document.createElement('div');
+            this.nowMarker.className = 'time-ruler__now';
+            this.nowMarker.setAttribute('role', 'img');
+
+            this.nowBadge = document.createElement('span');
+            this.nowBadge.className = 'time-ruler__now-badge';
+
+            this.nowMarker.append(this.nowBadge);
+            this.grid.append(this.nowMarker);
+        }
+
+        const nowOffsetPercent =
+            ((currentMinutes - rulerStartMinutes) / rulerTotalMinutes) * 100;
+        const nowTimeText = minutesToTime(currentMinutes);
+
+        this.nowMarker.style.setProperty('--now-offset', `${nowOffsetPercent}%`);
+        this.nowMarker.setAttribute('aria-label', `Acum · ${nowTimeText}`);
+        this.nowBadge.textContent = nowTimeText;
     }
 }
 
@@ -525,3 +568,46 @@ form.addEventListener('submit', (event) => {
 populateTimeSlots();
 updateDateControls();
 updateCountLabel();
+
+let nowTimerId = null;
+
+function syncCurrentDateTime() {
+    const now = new Date();
+    const nextTodayKey = toDateKey(now);
+    const nextMinutes = now.getHours() * 60 + now.getMinutes();
+    const dayChanged = nextTodayKey !== todayKey;
+    const minuteChanged = nextMinutes !== currentMinutes;
+
+    todayKey = nextTodayKey;
+    currentMinutes = nextMinutes;
+
+    if (dayChanged) {
+        updateDateControls();
+        ruler.updateNowMarker();
+    } else if (minuteChanged) {
+        ruler.updateNowMarker();
+    }
+
+    return now;
+}
+
+function scheduleNextMinuteTick() {
+    clearTimeout(nowTimerId);
+    if (document.hidden) return;
+
+    const now = syncCurrentDateTime();
+    const msUntilNextMinute = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 20;
+
+    nowTimerId = setTimeout(scheduleNextMinuteTick, msUntilNextMinute);
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        clearTimeout(nowTimerId);
+        nowTimerId = null;
+    } else {
+        scheduleNextMinuteTick();
+    }
+});
+
+scheduleNextMinuteTick();
