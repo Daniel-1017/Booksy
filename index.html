@@ -90,6 +90,10 @@
                         <dt>Interval orar</dt>
                         <dd id="detail-time"></dd>
                     </div>
+                    <div class="appointment-card__row" id="detail-notes-row" hidden>
+                        <dt>Notițe</dt>
+                        <dd class="appointment-card__notes" id="detail-notes"></dd>
+                    </div>
                 </dl>
 
                 <div class="appointment-card__footer">
@@ -164,6 +168,23 @@
                             </label>
                         </div>
                     </fieldset>
+                </div>
+
+                <div class="notes-toggle-wrap" id="notes-toggle-wrap">
+                    <button class="btn btn--ghost" id="show-notes-btn" type="button">
+                        + Adaugă notițe
+                    </button>
+                </div>
+
+                <div class="field" id="notes-field" hidden>
+                    <label class="field__label" for="field-notes">Notițe (opțional)</label>
+                    <textarea
+                        class="field__input field__textarea"
+                        id="field-notes"
+                        name="notes"
+                        rows="3"
+                        placeholder="ex. Tuns clasic, preferă fără fixativ..."
+                    ></textarea>
                 </div>
 
                 <p class="form-error" id="form-error" role="alert" hidden></p>

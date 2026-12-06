@@ -72,6 +72,7 @@ let appointments = [
         phone: '0722 345 678',
         start: '09:00',
         duration: 60,
+        notes: 'Tuns clasic și aranjat barbă.',
     },
     {
         id: 4,
@@ -88,6 +89,7 @@ let appointments = [
         phone: '0761 204 519',
         start: '14:30',
         duration: 60,
+        notes: 'Vopsit și tratament hidratant.',
     },
     {
         id: 6,
@@ -264,6 +266,8 @@ const detailsCard = document.getElementById('appointment-details');
 const detailName = document.getElementById('detail-name');
 const detailPhone = document.getElementById('detail-phone');
 const detailTime = document.getElementById('detail-time');
+const detailNotesRow = document.getElementById('detail-notes-row');
+const detailNotes = document.getElementById('detail-notes');
 const closeDetailsBtn = document.getElementById('close-details-btn');
 const deleteAppointmentBtn = document.getElementById('delete-appointment-btn');
 
@@ -276,6 +280,10 @@ const cancelModalBtn = document.getElementById('cancel-modal-btn');
 const startSelect = document.getElementById('field-start');
 const nameInput = document.getElementById('field-name');
 const phoneInput = document.getElementById('field-phone');
+const notesToggleWrap = document.getElementById('notes-toggle-wrap');
+const showNotesBtn = document.getElementById('show-notes-btn');
+const notesField = document.getElementById('notes-field');
+const notesInput = document.getElementById('field-notes');
 const formError = document.getElementById('form-error');
 
 function updateCountLabel() {
@@ -324,6 +332,14 @@ function selectAppointment(id) {
     detailPhone.textContent = appointment.phone;
     detailPhone.href = `tel:${appointment.phone.replace(/\s+/g, '')}`;
     detailTime.textContent = `${appointment.start} – ${endTime} (${formatDurationRo(appointment.duration)})`;
+
+    if (appointment.notes) {
+        detailNotes.textContent = appointment.notes;
+        detailNotesRow.hidden = false;
+    } else {
+        detailNotes.textContent = '';
+        detailNotesRow.hidden = true;
+    }
 
     detailsCard.hidden = false;
 }
@@ -414,10 +430,18 @@ deleteAppointmentBtn.addEventListener('click', () => {
 openFormBtn.addEventListener('click', () => {
     form.reset();
     clearFormError();
+    notesField.hidden = true;
+    notesToggleWrap.hidden = false;
     modalDateLabel.textContent = formatFullDateRo(selectedDate);
     startSelect.value = findFirstAvailableSlot(60);
     dialog.showModal();
     nameInput.focus();
+});
+
+showNotesBtn.addEventListener('click', () => {
+    notesToggleWrap.hidden = true;
+    notesField.hidden = false;
+    notesInput.focus();
 });
 
 closeModalBtn.addEventListener('click', () => dialog.close());
@@ -439,6 +463,7 @@ form.addEventListener('submit', (event) => {
     const phone = phoneInput.value.trim();
     const start = startSelect.value;
     const duration = Number(new FormData(form).get('duration'));
+    const notes = notesInput.value.trim();
 
     if (!name) {
         showFormError('Te rugăm să introduci numele clientului.');
@@ -486,6 +511,7 @@ form.addEventListener('submit', (event) => {
         phone,
         start,
         duration,
+        ...(notes ? { notes } : {}),
     };
 
     appointments.push(newAppointment);
