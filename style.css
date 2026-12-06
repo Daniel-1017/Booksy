@@ -78,3 +78,54 @@ time-ruler {
 .time-ruler__marker--half-hour .time-ruler__label {
     color: #777;
 }
+
+@media (max-width: 768px) {
+    time-ruler {
+        min-width: 0;
+        padding-inline: 0;
+        padding-block: 16px;
+    }
+
+    .time-ruler {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(var(--columns, 12), minmax(150px, 1fr));
+        min-width: 0;
+        width: 10px;
+        height: auto;
+        min-height: calc(100dvh - 32px);
+    }
+
+    .time-ruler__marker {
+        flex-direction: row;
+        gap: 6px;
+        width: auto;
+        height: 1px;
+    }
+
+    .time-ruler__marker--start {
+        top: 0;
+        left: 0;
+    }
+
+    .time-ruler__marker--middle {
+        top: 50%;
+        left: 0;
+    }
+
+    .time-ruler__marker--end {
+        top: auto;
+        bottom: 0;
+        right: auto;
+        left: 0;
+    }
+
+    .time-ruler__marker--hour .time-ruler__tick {
+        width: 24px;
+        height: 1px;
+    }
+
+    .time-ruler__marker--half-hour .time-ruler__tick {
+        width: 17px;
+        height: 1px;
+    }
+}
