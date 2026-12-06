@@ -18,7 +18,45 @@
                 </div>
             </div>
 
-            <button class="btn btn--primary" id="open-form-btn" type="button">
+            <div class="date-switcher" role="group" aria-label="Navigare dată">
+                <div class="date-switcher__bar">
+                    <button
+                        class="date-switcher__step"
+                        id="prev-day-btn"
+                        type="button"
+                        aria-label="Ziua anterioară"
+                        title="Ziua anterioară"
+                    >
+                        ‹
+                    </button>
+
+                    <div class="date-switcher__picker" title="Alege o dată din calendar">
+                        <span class="date-switcher__label" id="selected-date-label"></span>
+                        <input
+                            class="date-switcher__input"
+                            id="date-picker-input"
+                            type="date"
+                            aria-label="Alege data"
+                        >
+                    </div>
+
+                    <button
+                        class="date-switcher__step"
+                        id="next-day-btn"
+                        type="button"
+                        aria-label="Ziua următoare"
+                        title="Ziua următoare"
+                    >
+                        ›
+                    </button>
+                </div>
+
+                <button class="btn btn--secondary date-switcher__today" id="today-btn" type="button" hidden>
+                    Azi
+                </button>
+            </div>
+
+            <button class="btn btn--primary topbar__add" id="open-form-btn" type="button">
                 + Adaugă programare
             </button>
         </header>
@@ -66,7 +104,10 @@
     <dialog class="modal" id="appointment-dialog" aria-labelledby="modal-title">
         <form class="modal__panel" id="appointment-form" novalidate>
             <div class="modal__header">
-                <h2 class="modal__title" id="modal-title">Adaugă programare</h2>
+                <div>
+                    <h2 class="modal__title" id="modal-title">Adaugă programare</h2>
+                    <p class="modal__subtitle" id="modal-date-label"></p>
+                </div>
                 <button
                     class="icon-btn"
                     id="close-modal-btn"

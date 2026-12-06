@@ -1,36 +1,149 @@
+function toDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function parseDateKey(dateKey) {
+    const [year, month, day] = dateKey.split('-').map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function addDays(dateKey, deltaDays) {
+    const date = parseDateKey(dateKey);
+    date.setDate(date.getDate() + deltaDays);
+    return toDateKey(date);
+}
+
+function capitalizeFirst(text) {
+    return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+const shortDateFormatter = new Intl.DateTimeFormat('ro-RO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+});
+
+const weekdayShortDateFormatter = new Intl.DateTimeFormat('ro-RO', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+});
+
+const fullDateFormatter = new Intl.DateTimeFormat('ro-RO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+});
+
+const todayKey = toDateKey(new Date());
+const yesterdayKey = addDays(todayKey, -1);
+const tomorrowKey = addDays(todayKey, 1);
+
+let selectedDate = todayKey;
+let selectedAppointmentId = null;
+let nextAppointmentId = 10;
+
 let appointments = [
     {
         id: 1,
+        date: yesterdayKey,
+        name: 'Radu Marinescu',
+        phone: '0721 450 892',
+        start: '10:00',
+        duration: 60,
+    },
+    {
+        id: 2,
+        date: yesterdayKey,
+        name: 'Cristina Stan',
+        phone: '0744 319 605',
+        start: '15:30',
+        duration: 30,
+    },
+    {
+        id: 3,
+        date: todayKey,
         name: 'Andrei Popescu',
         phone: '0722 345 678',
         start: '09:00',
         duration: 60,
     },
     {
-        id: 2,
+        id: 4,
+        date: todayKey,
         name: 'Elena Ionescu',
         phone: '0745 812 903',
         start: '11:30',
         duration: 30,
     },
     {
-        id: 3,
+        id: 5,
+        date: todayKey,
         name: 'Mihai Dumitrescu',
         phone: '0761 204 519',
         start: '14:30',
         duration: 60,
     },
     {
-        id: 4,
+        id: 6,
+        date: todayKey,
         name: 'Ioana Radu',
         phone: '0733 690 142',
         start: '17:00',
         duration: 30,
     },
+    {
+        id: 7,
+        date: tomorrowKey,
+        name: 'Vlad Munteanu',
+        phone: '0752 908 114',
+        start: '08:30',
+        duration: 60,
+    },
+    {
+        id: 8,
+        date: tomorrowKey,
+        name: 'Ana Moldovan',
+        phone: '0766 132 480',
+        start: '13:00',
+        duration: 30,
+    },
+    {
+        id: 9,
+        date: tomorrowKey,
+        name: 'Bogdan Matei',
+        phone: '0731 775 260',
+        start: '16:00',
+        duration: 60,
+    },
 ];
 
-let nextAppointmentId = 5;
-let selectedAppointmentId = null;
+function getAppointmentsForDate(dateKey) {
+    return appointments.filter((item) => item.date === dateKey);
+}
+
+function formatHeaderDateRo(dateKey) {
+    const date = parseDateKey(dateKey);
+    if (dateKey === todayKey) {
+        return `Azi · ${shortDateFormatter.format(date)}`;
+    }
+    if (dateKey === yesterdayKey) {
+        return `Ieri · ${shortDateFormatter.format(date)}`;
+    }
+    if (dateKey === tomorrowKey) {
+        return `Mâine · ${shortDateFormatter.format(date)}`;
+    }
+    return capitalizeFirst(weekdayShortDateFormatter.format(date));
+}
+
+function formatFullDateRo(dateKey) {
+    return capitalizeFirst(fullDateFormatter.format(parseDateKey(dateKey)));
+}
 
 function formatTime(hours, minutes = 0) {
     return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
@@ -104,8 +217,9 @@ class TimeRuler extends HTMLElement {
 
         const rulerStartMinutes = this.startHour * 60;
         const rulerTotalMinutes = this.totalHours * 60;
+        const dayAppointments = getAppointmentsForDate(selectedDate);
 
-        appointments.forEach((appointment) => {
+        dayAppointments.forEach((appointment) => {
             const startMinutes = timeToMinutes(appointment.start);
             const endTime = minutesToTime(startMinutes + appointment.duration);
             const offsetPercent = ((startMinutes - rulerStartMinutes) / rulerTotalMinutes) * 100;
@@ -140,6 +254,12 @@ customElements.define('time-ruler', TimeRuler);
 
 const ruler = document.querySelector('time-ruler');
 const countLabel = document.getElementById('appointments-count');
+const prevDayBtn = document.getElementById('prev-day-btn');
+const nextDayBtn = document.getElementById('next-day-btn');
+const todayBtn = document.getElementById('today-btn');
+const selectedDateLabel = document.getElementById('selected-date-label');
+const datePickerInput = document.getElementById('date-picker-input');
+
 const detailsCard = document.getElementById('appointment-details');
 const detailName = document.getElementById('detail-name');
 const detailPhone = document.getElementById('detail-phone');
@@ -149,6 +269,7 @@ const deleteAppointmentBtn = document.getElementById('delete-appointment-btn');
 
 const dialog = document.getElementById('appointment-dialog');
 const form = document.getElementById('appointment-form');
+const modalDateLabel = document.getElementById('modal-date-label');
 const openFormBtn = document.getElementById('open-form-btn');
 const closeModalBtn = document.getElementById('close-modal-btn');
 const cancelModalBtn = document.getElementById('cancel-modal-btn');
@@ -158,7 +279,7 @@ const phoneInput = document.getElementById('field-phone');
 const formError = document.getElementById('form-error');
 
 function updateCountLabel() {
-    const count = appointments.length;
+    const count = getAppointmentsForDate(selectedDate).length;
     if (count === 0) {
         countLabel.textContent = 'Nicio programare activă';
     } else if (count === 1) {
@@ -168,8 +289,28 @@ function updateCountLabel() {
     }
 }
 
+function updateDateControls() {
+    selectedDateLabel.textContent = formatHeaderDateRo(selectedDate);
+    datePickerInput.value = selectedDate;
+    todayBtn.hidden = selectedDate === todayKey;
+}
+
+function setSelectedDate(newDateKey) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(newDateKey)) return;
+
+    selectedDate = newDateKey;
+    selectedAppointmentId = null;
+    detailsCard.hidden = true;
+
+    updateDateControls();
+    updateCountLabel();
+    ruler.renderAppointments();
+}
+
 function selectAppointment(id) {
-    const appointment = appointments.find((item) => item.id === id);
+    const appointment = appointments.find(
+        (item) => item.id === id && item.date === selectedDate
+    );
     if (!appointment) {
         hideAppointmentDetails();
         return;
@@ -210,9 +351,10 @@ function populateTimeSlots() {
 function findFirstAvailableSlot(duration = 60) {
     const startMinutes = (ruler.startHour ?? 8) * 60;
     const endMinutes = (ruler.endHour ?? 20) * 60;
+    const dayAppointments = getAppointmentsForDate(selectedDate);
 
     for (let mins = startMinutes; mins + duration <= endMinutes; mins += 30) {
-        const hasOverlap = appointments.some((existing) => {
+        const hasOverlap = dayAppointments.some((existing) => {
             const exStart = timeToMinutes(existing.start);
             const exEnd = exStart + existing.duration;
             return mins < exEnd && mins + duration > exStart;
@@ -234,6 +376,32 @@ function clearFormError() {
     formError.hidden = true;
 }
 
+prevDayBtn.addEventListener('click', () => {
+    setSelectedDate(addDays(selectedDate, -1));
+});
+
+nextDayBtn.addEventListener('click', () => {
+    setSelectedDate(addDays(selectedDate, 1));
+});
+
+todayBtn.addEventListener('click', () => {
+    setSelectedDate(todayKey);
+});
+
+datePickerInput.addEventListener('click', () => {
+    if (typeof datePickerInput.showPicker === 'function') {
+        try {
+            datePickerInput.showPicker();
+        } catch {
+            // Native fallback handles picker opening on unsupported environments.
+        }
+    }
+});
+
+datePickerInput.addEventListener('change', () => {
+    setSelectedDate(datePickerInput.value || todayKey);
+});
+
 closeDetailsBtn.addEventListener('click', hideAppointmentDetails);
 
 deleteAppointmentBtn.addEventListener('click', () => {
@@ -246,6 +414,7 @@ deleteAppointmentBtn.addEventListener('click', () => {
 openFormBtn.addEventListener('click', () => {
     form.reset();
     clearFormError();
+    modalDateLabel.textContent = formatFullDateRo(selectedDate);
     startSelect.value = findFirstAvailableSlot(60);
     dialog.showModal();
     nameInput.focus();
@@ -295,7 +464,7 @@ form.addEventListener('submit', (event) => {
         return;
     }
 
-    const conflict = appointments.find((existing) => {
+    const conflict = getAppointmentsForDate(selectedDate).find((existing) => {
         const exStart = timeToMinutes(existing.start);
         const exEnd = exStart + existing.duration;
         return startMinutes < exEnd && endMinutes > exStart;
@@ -312,6 +481,7 @@ form.addEventListener('submit', (event) => {
 
     const newAppointment = {
         id: nextAppointmentId++,
+        date: selectedDate,
         name,
         phone,
         start,
@@ -327,4 +497,5 @@ form.addEventListener('submit', (event) => {
 });
 
 populateTimeSlots();
+updateDateControls();
 updateCountLabel();

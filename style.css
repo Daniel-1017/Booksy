@@ -78,6 +78,101 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+/* Date switcher */
+.date-switcher {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-switcher__bar {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background-color: var(--surface);
+}
+
+.date-switcher__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 100%;
+    border: 0;
+    background-color: transparent;
+    color: var(--ink);
+    font-size: 1.125rem;
+    line-height: 1;
+    transition: background-color 0.15s ease;
+}
+
+.date-switcher__step:first-child {
+    border-radius: 7px 0 0 7px;
+}
+
+.date-switcher__step:last-child {
+    border-radius: 0 7px 7px 0;
+}
+
+.date-switcher__step:hover {
+    background-color: var(--surface-subtle);
+}
+
+.date-switcher__step:active {
+    background-color: var(--border);
+}
+
+.date-switcher__step:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.date-switcher__picker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 172px;
+    height: 100%;
+    padding: 0 14px;
+    border-inline: 1px solid var(--border);
+    transition: background-color 0.15s ease;
+}
+
+.date-switcher__picker:hover {
+    background-color: var(--surface-subtle);
+}
+
+.date-switcher__picker:has(.date-switcher__input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.date-switcher__label {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.date-switcher__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.date-switcher__today {
+    padding: 0 12px;
+}
+
 /* Buttons */
 .btn {
     display: inline-flex;
@@ -401,6 +496,12 @@ time-ruler {
     letter-spacing: -0.01em;
 }
 
+.modal__subtitle {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+
 .form-grid {
     display: grid;
     gap: 14px;
@@ -527,7 +628,43 @@ time-ruler {
 
     .topbar {
         top: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
         padding: 12px 16px;
+    }
+
+    .topbar__add {
+        padding: 0 12px;
+        font-size: 0.8125rem;
+    }
+
+    .date-switcher {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .date-switcher__bar {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+    }
+
+    .date-switcher__step {
+        width: 44px;
+        flex-shrink: 0;
+    }
+
+    .date-switcher__picker {
+        flex: 1;
+        min-width: 0;
+        padding: 0 8px;
+    }
+
+    .date-switcher__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.8125rem;
     }
 
     .btn,
@@ -613,7 +750,7 @@ time-ruler {
     }
 
     .appointment-card {
-        top: 80px;
+        top: 132px;
         left: auto;
         width: auto;
         margin-top: 4px;
