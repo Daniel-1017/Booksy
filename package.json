@@ -1,0 +1,30 @@
+{
+  "name": "timevisualizer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Daniel-1017/Booksy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Daniel-1017/Booksy/issues"
+  },
+  "homepage": "https://github.com/Daniel-1017/Booksy#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
