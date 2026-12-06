@@ -8,16 +8,37 @@
     <title>Booksy – Programări</title>
 </head>
 <body>
-    <main class="schedule">
-        <time-ruler start-hour="8" end-hour="20"></time-ruler>
+    <div class="app">
+        <header class="topbar">
+            <div class="topbar__brand">
+                <span class="topbar__mark" aria-hidden="true"></span>
+                <div>
+                    <h1 class="topbar__title">Booksy</h1>
+                    <p class="topbar__meta" id="appointments-count">4 programări active</p>
+                </div>
+            </div>
 
-        <section class="appointment-card" id="appointment-details" aria-live="polite">
-            <p class="appointment-card__empty" id="appointment-empty">
-                Selectează o programare de pe riglă pentru a vedea detaliile.
-            </p>
+            <button class="btn btn--primary" id="open-form-btn" type="button">
+                + Adaugă programare
+            </button>
+        </header>
 
-            <div class="appointment-card__content" id="appointment-content" hidden>
-                <h2 class="appointment-card__title">Detalii programare</h2>
+        <main class="schedule">
+            <time-ruler start-hour="8" end-hour="20"></time-ruler>
+
+            <section class="appointment-card" id="appointment-details" aria-live="polite" hidden>
+                <div class="appointment-card__header">
+                    <h2 class="appointment-card__title">Detalii programare</h2>
+                    <button
+                        class="icon-btn"
+                        id="close-details-btn"
+                        type="button"
+                        aria-label="Închide detaliile"
+                    >
+                        ✕
+                    </button>
+                </div>
+
                 <dl class="appointment-card__list">
                     <div class="appointment-card__row">
                         <dt>Nume</dt>
@@ -32,8 +53,90 @@
                         <dd id="detail-time"></dd>
                     </div>
                 </dl>
+
+                <div class="appointment-card__footer">
+                    <button class="btn btn--danger" id="delete-appointment-btn" type="button">
+                        Șterge programarea
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <dialog class="modal" id="appointment-dialog" aria-labelledby="modal-title">
+        <form class="modal__panel" id="appointment-form" novalidate>
+            <div class="modal__header">
+                <h2 class="modal__title" id="modal-title">Adaugă programare</h2>
+                <button
+                    class="icon-btn"
+                    id="close-modal-btn"
+                    type="button"
+                    aria-label="Închide fereastra"
+                >
+                    ✕
+                </button>
             </div>
-        </section>
-    </main>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label class="field__label" for="field-name">Nume client</label>
+                    <input
+                        class="field__input"
+                        id="field-name"
+                        name="name"
+                        type="text"
+                        placeholder="ex. Andrei Popescu"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="field-phone">Număr de telefon</label>
+                    <input
+                        class="field__input"
+                        id="field-phone"
+                        name="phone"
+                        type="tel"
+                        placeholder="ex. 0722 345 678"
+                        autocomplete="tel"
+                        required
+                    >
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label class="field__label" for="field-start">Ora de început</label>
+                        <select class="field__input" id="field-start" name="start" required></select>
+                    </div>
+
+                    <fieldset class="field field--fieldset">
+                        <legend class="field__label">Durată</legend>
+                        <div class="segmented">
+                            <label class="segmented__option">
+                                <input type="radio" name="duration" value="30">
+                                <span>30 min</span>
+                            </label>
+                            <label class="segmented__option">
+                                <input type="radio" name="duration" value="60" checked>
+                                <span>1 oră</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <p class="form-error" id="form-error" role="alert" hidden></p>
+            </div>
+
+            <div class="modal__actions">
+                <button class="btn btn--secondary" id="cancel-modal-btn" type="button">
+                    Anulează
+                </button>
+                <button class="btn btn--primary" type="submit">
+                    Salvează programarea
+                </button>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>
