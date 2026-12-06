@@ -1,1 +1,80 @@
 @import url(./reset.css);
+
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+time-ruler {
+    display: block;
+    min-width: min-content;
+    padding-inline: 24px;
+    padding-bottom: 40px;
+}
+
+.time-ruler {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 12), minmax(150px, 1fr));
+    min-width: min-content;
+    height: 10px;
+    background-color: #ccc;
+}
+
+.time-ruler__item {
+    position: relative;
+    height: 100%;
+}
+
+.time-ruler__marker {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 1px;
+    pointer-events: none;
+}
+
+.time-ruler__marker--start {
+    left: 0;
+}
+
+.time-ruler__marker--middle {
+    left: 50%;
+}
+
+.time-ruler__marker--end {
+    right: 0;
+}
+
+.time-ruler__tick {
+    width: 1px;
+    flex-shrink: 0;
+}
+
+.time-ruler__marker--hour .time-ruler__tick {
+    height: 24px;
+    background-color: #000;
+}
+
+.time-ruler__marker--half-hour .time-ruler__tick {
+    height: 17px;
+    background-color: #888;
+}
+
+.time-ruler__label {
+    font-size: 0.75rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.time-ruler__marker--hour .time-ruler__label {
+    color: #000;
+}
+
+.time-ruler__marker--half-hour .time-ruler__label {
+    color: #777;
+}
