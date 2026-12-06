@@ -725,6 +725,7 @@ time-ruler {
     }
 
     .date-switcher {
+        order: 3;
         grid-column: 1 / -1;
         width: 100%;
     }
@@ -858,9 +859,11 @@ time-ruler {
     }
 
     .appointment-card {
-        top: 132px;
+        top: calc(var(--topbar-height, 124px) + 12px);
         left: auto;
         width: auto;
+        max-height: calc(100dvh - var(--topbar-height, 124px) - 24px);
+        overflow-y: auto;
         margin-top: 4px;
         margin-left: 0;
         padding: 16px;

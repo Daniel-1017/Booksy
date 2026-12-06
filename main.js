@@ -569,6 +569,11 @@ populateTimeSlots();
 updateDateControls();
 updateCountLabel();
 
+const topbar = document.querySelector('.topbar');
+new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--topbar-height', `${topbar.offsetHeight}px`);
+}).observe(topbar);
+
 let nowTimerId = null;
 
 function syncCurrentDateTime() {
