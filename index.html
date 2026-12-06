@@ -1,13 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <script src="main.js" defer></script>
-    <title>Booksy</title>
+    <title>Booksy – Programări</title>
 </head>
 <body>
-    <time-ruler start-hour="8" end-hour="20"></time-ruler>
+    <main class="schedule">
+        <time-ruler start-hour="8" end-hour="20"></time-ruler>
+
+        <section class="appointment-card" id="appointment-details" aria-live="polite">
+            <p class="appointment-card__empty" id="appointment-empty">
+                Selectează o programare de pe riglă pentru a vedea detaliile.
+            </p>
+
+            <div class="appointment-card__content" id="appointment-content" hidden>
+                <h2 class="appointment-card__title">Detalii programare</h2>
+                <dl class="appointment-card__list">
+                    <div class="appointment-card__row">
+                        <dt>Nume</dt>
+                        <dd id="detail-name"></dd>
+                    </div>
+                    <div class="appointment-card__row">
+                        <dt>Număr de telefon</dt>
+                        <dd><a class="appointment-card__phone" id="detail-phone" href=""></a></dd>
+                    </div>
+                    <div class="appointment-card__row">
+                        <dt>Interval orar</dt>
+                        <dd id="detail-time"></dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
